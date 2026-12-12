@@ -3,6 +3,7 @@
 
 import { resolve } from "node:path"
 import { capture, parseViewports, captureDefaults } from "../lib/capture.mjs"
+import { runBenchCli } from "../lib/bench/cli.mjs"
 import { adopt } from "../lib/adopt/index.mjs"
 import { runLearn } from "../lib/learn/cli.mjs"
 import { doctor } from "../lib/doctor.mjs"
@@ -30,6 +31,7 @@ const TOP_HELP = `loom <command>
   capture <url>          Review-grade screenshots plus validity checks
   adopt <dir> [--url U]  Evidence report for taking over an existing project's design
   learn <action>         Lessons from reviews, compiled into house rules and checks
+  bench <step>           Blind design bake-off: Codex vs Claude, with and without loom
 
 Run \`loom\` on its own for a guided menu. loom <command> --help shows options. loom --version prints the version.
 `
@@ -282,6 +284,7 @@ async function main(args = process.argv.slice(2)) {
     return
   }
   if (cmd === "learn") return runLearn(argv)
+  if (cmd === "bench") return runBenchCli(argv)
   if (cmd !== "capture") throw new Error(`Unknown command "${cmd}". Try: loom --help`)
   const { opts, rest } = parse(argv)
   if (opts.help || !rest[0]) return console.log(HELP)
