@@ -63,7 +63,7 @@ const { results, bradleyTerry } = await import("../lib/bench/results.mjs")
 
 const out = join(work, "bench")
 const briefs = pickBriefs("flier")
-const keys = { openai: "sk-test-OPENAI-SECRET", claude: "sk-ant-oat-TEST-SECRET" }
+const keys = { openai: "fake-openai-SECRET", claude: "fake-claude-SECRET" }
 const impeccable = { source: imp, commit: "test" }
 const expect = []
 
@@ -111,7 +111,7 @@ try { secrets({}, join(work, "bench.env")) } catch { refused = true }
 chmodSync(join(work, "bench.env"), 0o600)
 expect.push(["credentials file must be chmod 600", refused && secrets({}, join(work, "bench.env")).openai === "sk-from-file"])
 
-writeFileSync(join(work, "wrapped.env"), "CLAUDE_CODE_OAUTH_TOKEN=sk-ant-oat01-abc\n def\n")
+writeFileSync(join(work, "wrapped.env"), "CLAUDE_CODE_OAUTH_TOKEN=fake-token-part-one\n part-two\n")
 chmodSync(join(work, "wrapped.env"), 0o600)
 let wrappedRefused = false
 try { secrets({}, join(work, "wrapped.env")) } catch (e) { wrappedRefused = /two lines/.test(e.message) }
