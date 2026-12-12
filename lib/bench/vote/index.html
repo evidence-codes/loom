@@ -1,0 +1,268 @@
+<title>Design Bake-off</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a working tool. Thin header with progress, the brief, two equal panes, one decision bar. */
+:root {
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --fg: #17181b;
+  --muted: #62646b;
+  --line: #e1e1dc;
+  --accent: #2a49c9;
+  --accent-ink: #ffffff;
+  --pick: #e8edff;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121315; --surface: #1b1c1f; --fg: #ececea; --muted: #a2a4ab; --line: #2d2e33;
+    --accent: #8ea4ff; --accent-ink: #0d1020; --pick: #1f2742; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121315; --surface: #1b1c1f; --fg: #ececea; --muted: #a2a4ab; --line: #2d2e33;
+  --accent: #8ea4ff; --accent-ink: #0d1020; --pick: #1f2742; color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 1680px; margin: 0 auto; display: grid; gap: 14px; padding-block: 16px 24px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+h1 { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.progress { font: 500 13px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease-out; }
+.brief { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 6px; }
+.brief-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.medium { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.brief h2 { font-size: 16px; margin: 0; font-weight: 600; }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+details p { margin: 8px 0 0; max-width: 75ch; font-size: 14px; color: var(--fg); }
+.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pane { min-width: 0; display: grid; grid-template-rows: auto 1fr; gap: 6px; }
+.pane-label { font: 500 12px/1 var(--mono); color: var(--muted); display: flex; justify-content: space-between; }
+.pane-label button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
+.scroll { height: max(420px, calc(100dvh - 330px)); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overscroll-behavior: contain; }
+.pane.picked .scroll { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scroll img { display: block; width: 100%; height: auto; max-width: 100%; }
+.scroll img + img { border-top: 8px solid var(--bg); }
+.decide { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.decide button.choice { font: 500 15px/1 var(--font); padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.decide button.choice:hover { border-color: var(--accent); }
+.decide button.choice[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.decide kbd { font: 500 11px/1 var(--mono); color: inherit; opacity: .6; margin-left: 6px; }
+.why { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.why input { flex: 1 1 280px; min-width: 0; font: 14px/1.4 var(--font); padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--fg); }
+.nav { display: flex; gap: 8px; }
+.nav button { font: 500 14px/1 var(--font); padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
+.nav button:disabled { opacity: .4; cursor: default; }
+.sync { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.status { min-height: 1.5em; }
+.empty { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px 20px; text-align: center; display: grid; gap: 8px; justify-items: center; }
+.empty h2 { margin: 0; font-size: 18px; }
+.empty p { margin: 0; color: var(--muted); max-width: 60ch; }
+button:focus-visible, input:focus-visible, summary:focus-visible, .scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.zoom { position: fixed; inset: 0; background: var(--bg); z-index: 20; overflow: auto; padding: calc(env(safe-area-inset-top, 0px) + 56px) max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.zoom img { display: block; margin: 0 auto 12px; max-width: 100%; height: auto; }
+.zoom .close { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(16px, env(safe-area-inset-right, 0px)); font: 500 14px/1 var(--font); padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+@media (max-width: 760px) {
+  .panes { grid-template-columns: 1fr; }
+  .scroll { height: 62vh; }
+  .decide { grid-template-columns: 1fr 1fr; }
+  .decide .tie { grid-column: 1 / -1; order: 3; }
+  .decide kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+<div class="app">
+  <header>
+    <h1>Design Bake-off</h1>
+    <span class="progress" id="progress">Loading matchups…</span>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
+  <section id="intro" class="empty">
+    <h2>Pick the better design, two at a time</h2>
+    <p>Each matchup shows two designs made from the same brief by different setups. You won't be told which made which. Judge them as a visitor or client would. A one-line reason helps a lot.</p>
+    <p id="intro-status" class="status">Loading the matchups.</p>
+  </section>
+
+  <section id="vote" hidden>
+    <div class="brief">
+      <div class="brief-head"><span class="medium" id="medium"></span><h2 id="brief-title"></h2></div>
+      <details><summary>What was asked</summary><p id="brief-prompt"></p></details>
+    </div>
+    <div class="panes" style="margin-top:14px">
+      <div class="pane" id="pane-left">
+        <div class="pane-label"><span>Left</span><button type="button" id="zoom-left">View large</button></div>
+        <div class="scroll" id="scroll-left" tabindex="0" aria-label="Left design"></div>
+      </div>
+      <div class="pane" id="pane-right">
+        <div class="pane-label"><span>Right</span><button type="button" id="zoom-right">View large</button></div>
+        <div class="scroll" id="scroll-right" tabindex="0" aria-label="Right design"></div>
+      </div>
+    </div>
+    <div style="display:grid;gap:12px;margin-top:14px">
+      <div class="decide">
+        <button type="button" class="choice" id="pick-left" aria-pressed="false">Left is better<kbd>←</kbd></button>
+        <button type="button" class="choice tie" id="pick-tie" aria-pressed="false">About the same<kbd>↓</kbd></button>
+        <button type="button" class="choice" id="pick-right" aria-pressed="false">Right is better<kbd>→</kbd></button>
+      </div>
+      <div class="why">
+        <input id="why" type="text" maxlength="280" placeholder="Why? One line, optional (e.g. clearer hierarchy, type feels cheap)" aria-label="Reason for your choice">
+        <label class="sync"><input type="checkbox" id="sync" checked> Scroll together</label>
+        <div class="nav"><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+      </div>
+      <p class="note status" id="status" role="status"></p>
+    </div>
+  </section>
+
+  <section id="done" class="empty" hidden>
+    <h2>That's every matchup. Thank you.</h2>
+    <p>Your choices are saved. You can go back and change any of them until voting closes.</p>
+    <div class="nav"><button type="button" id="review">Review my choices</button></div>
+  </section>
+</div>
+<div class="zoom" id="zoom" hidden><button type="button" class="close" id="zoom-close">Close</button><div id="zoom-body"></div></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id)
+  const state = { data: null, order: [], i: 0, choices: {}, doc: null, saving: Promise.resolve(), canSave: false }
+
+  // A per-voter order, so no matchup always comes first.
+  const seeded = (str) => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h += 0x6d2b79f5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
+  const shuffle = (a, rand) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+
+  const pair = () => state.order[state.i]
+  const briefOf = (p) => state.data.briefs.find((b) => b.id === p.brief)
+  const answered = () => state.order.filter((p) => state.choices[p.id]).length
+
+  function fill(el, srcs) {
+    el.replaceChildren(...srcs.map((s) => { const img = new Image(); img.src = s; img.alt = ""; img.loading = "lazy"; img.decoding = "async"; return img }))
+    el.scrollTop = 0
+  }
+
+  function render() {
+    const total = state.order.length
+    const n = answered()
+    $("progress").textContent = `${n} of ${total} decided`
+    $("bar").style.width = total ? `${(n / total) * 100}%` : "0"
+    if (state.i >= total) { $("vote").hidden = true; $("done").hidden = false; return }
+    $("done").hidden = true; $("vote").hidden = false
+    const p = pair(), b = briefOf(p)
+    $("medium").textContent = b.medium
+    $("brief-title").textContent = `${b.title} · matchup ${state.i + 1} of ${total}`
+    $("brief-prompt").textContent = b.prompt
+    fill($("scroll-left"), b.entries[p.left])
+    fill($("scroll-right"), b.entries[p.right])
+    const c = state.choices[p.id]
+    const side = c ? (c.pick === "tie" ? "tie" : c.pick === p.left ? "left" : "right") : null
+    for (const s of ["left", "tie", "right"]) $(`pick-${s}`).setAttribute("aria-pressed", String(side === s))
+    $("pane-left").classList.toggle("picked", side === "left")
+    $("pane-right").classList.toggle("picked", side === "right")
+    $("why").value = c?.why ?? ""
+    $("prev").disabled = state.i === 0
+    $("next").textContent = state.i === total - 1 ? "Finish" : "Next"
+    for (const s of ["pick-left", "pick-tie", "pick-right"]) $(s).disabled = !state.canSave
+  }
+
+  function save() {
+    if (!state.doc) return
+    const body = { choices: state.choices, updated: new Date().toISOString() }
+    state.saving = state.saving.then(() => state.doc.set(body)).then(
+      () => { $("status").textContent = `Saved. ${answered()} of ${state.order.length} decided.` },
+      (e) => { $("status").textContent = e?.code === "permission_denied" || e?.code === "not_granted" ? "You can view this page but not vote on it. Ask the owner for access." : "Couldn't save that choice. It's kept here; it will be saved with your next one." },
+    )
+  }
+
+  function choose(side) {
+    if (!state.canSave) return
+    const p = pair()
+    const pick = side === "tie" ? "tie" : side === "left" ? p.left : p.right
+    state.choices[p.id] = { pick, why: $("why").value.trim().slice(0, 280), at: new Date().toISOString() }
+    save()
+    render()
+    setTimeout(() => { state.i++; render(); $("why").focus({ preventScroll: true }) }, 220)
+  }
+
+  $("pick-left").onclick = () => choose("left")
+  $("pick-right").onclick = () => choose("right")
+  $("pick-tie").onclick = () => choose("tie")
+  $("prev").onclick = () => { state.i = Math.max(0, state.i - 1); render() }
+  $("next").onclick = () => { state.i++; render() }
+  $("review").onclick = () => { state.i = 0; render() }
+  $("why").addEventListener("change", () => { const p = pair(); if (p && state.choices[p.id]) { state.choices[p.id].why = $("why").value.trim().slice(0, 280); save() } })
+  document.addEventListener("keydown", (e) => {
+    if (e.target === $("why") || $("vote").hidden || !$("zoom").hidden) return
+    if (e.key === "ArrowLeft") { e.preventDefault(); choose("left") }
+    else if (e.key === "ArrowRight") { e.preventDefault(); choose("right") }
+    else if (e.key === "ArrowDown") { e.preventDefault(); choose("tie") }
+  })
+
+  // Scroll the two panes together, by proportion, so the same section lines up.
+  let syncing = false
+  for (const [a, b] of [["scroll-left", "scroll-right"], ["scroll-right", "scroll-left"]]) {
+    $(a).addEventListener("scroll", () => {
+      if (!$("sync").checked || syncing) return
+      syncing = true
+      const x = $(a), y = $(b)
+      const r = x.scrollTop / Math.max(1, x.scrollHeight - x.clientHeight)
+      y.scrollTop = r * (y.scrollHeight - y.clientHeight)
+      requestAnimationFrame(() => { syncing = false })
+    }, { passive: true })
+  }
+
+  const zoom = (side) => { const p = pair(); $("zoom-body").replaceChildren(...briefOf(p).entries[p[side]].map((s) => { const i = new Image(); i.src = s; i.alt = ""; return i })); $("zoom").hidden = false; $("zoom-close").focus() }
+  $("zoom-left").onclick = () => zoom("left")
+  $("zoom-right").onclick = () => zoom("right")
+  $("zoom-close").onclick = () => { $("zoom").hidden = true }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("zoom").hidden) $("zoom").hidden = true })
+
+  async function start() {
+    let data
+    try { data = await (await fetch("data.json")).json() } catch { $("intro-status").textContent = "The matchups didn't load. Reload the page."; return }
+    state.data = data
+    state.order = data.pairs
+    $("progress").textContent = `${data.pairs.length} matchups`
+    $("intro-status").textContent = "Connecting so your choices are saved…"
+    const timer = setTimeout(() => begin(null), 10000)
+    let db = null, user = null
+    try { [db, user] = await Promise.all([window.claude?.use?.("db") ?? null, window.claude?.use?.("user") ?? null]) } catch {}
+    clearTimeout(timer)
+    begin(db, user)
+  }
+
+  let begun = false
+  async function begin(db, user) {
+    if (begun) return
+    begun = true
+    if (db && user) {
+      try {
+        const id = await user.id()
+        state.order = shuffle(state.data.pairs, seeded(id))
+        state.doc = db.doc(`votes/${id}`)
+        const snap = await state.doc.get()
+        if (snap.exists) state.choices = snap.data()?.choices ?? {}
+        state.canSave = true
+      } catch { state.canSave = false }
+    }
+    $("intro").hidden = true
+    state.i = state.order.findIndex((p) => !state.choices[p.id])
+    if (state.i === -1) state.i = state.order.length
+    if (!state.canSave) $("status").textContent = "Sign in to claude.ai with the account this page was shared with to vote. You can still look through the matchups."
+    render()
+  }
+
+  start()
+})()
+</script>

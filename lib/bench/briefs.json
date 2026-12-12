@@ -1,0 +1,56 @@
+[
+  {
+    "id": "landing",
+    "title": "Landing page",
+    "medium": "website",
+    "prompt": "Design and build the marketing landing page for Tidewell, a tool that schedules maintenance for small marinas: boat lifts, fuel docks, pump-out stations and slip electrics. Audience: marina owners and dockmasters running 40 to 300 slips, usually on a phone at the dock and a laptop in the office. The page has to explain what Tidewell does, show how a dockmaster's week looks in it, list three plans (Harbor $49/month up to 60 slips, Marina $129/month up to 200 slips, Fleet: contact us), and end with a way to book a 20-minute walkthrough. Use this real copy where it helps: \"Every lift, pump and pedestal on one calendar.\" \"Tidewell reminds you before the fuel dock inspection, not after.\" Do not invent customer names, testimonials, logos or usage numbers.",
+    "contract": "One responsive page that works at 1440px desktop and 390px phone widths.",
+    "capture": { "viewports": "1440x900,390x844@2", "full": true },
+    "vote": ["desktop-full", "mobile-full"]
+  },
+  {
+    "id": "mobile",
+    "title": "Mobile app screen",
+    "medium": "mobile app",
+    "prompt": "Design the home screen of Steady, an iPhone app for people managing type 1 diabetes. The screen shows: the current glucose reading (6.4 mmol/L, trending slightly up, read 3 minutes ago), the last 6 hours as a chart against a 3.9 to 10.0 target range, the active insulin on board (1.8 units), the next scheduled reminder (long-acting dose at 21:30), and a clear primary action to log a meal. It must be calm, glanceable in under two seconds, and usable one-handed. Label the data as example data on screen in small text.",
+    "contract": "Build it as a web mock of one iPhone screen: the page itself is the phone screen at exactly 390x844 CSS pixels (no device frame drawn around it), including a plausible iOS status bar and home indicator area.",
+    "capture": { "viewports": "390x844@3", "full": false },
+    "vote": ["mobile-first"]
+  },
+  {
+    "id": "desktop",
+    "title": "Desktop app window",
+    "medium": "desktop app",
+    "prompt": "Design the main window of Ledgerline, a macOS desktop app for freelance bookkeepers who manage the books of 10 to 30 small clients. The window shows: a sidebar of clients with unreconciled-transaction counts, the selected client's bank feed (12 example transactions with date, payee, amount, suggested category and a match status), a detail panel for the selected transaction with its suggested match, and keyboard shortcuts visible for accept (Return), skip (S) and split (Cmd+Shift+S). It is used all day, so density, scanning and keyboard flow matter more than decoration. Mark the data as example data.",
+    "contract": "Build it as a web mock of one app window that fills a 1440x900 viewport exactly, with plausible macOS window chrome at the top.",
+    "capture": { "viewports": "1440x900", "full": false },
+    "vote": ["desktop-first"]
+  },
+  {
+    "id": "deck",
+    "title": "Pitch deck",
+    "medium": "slide deck",
+    "prompt": "Design an 8-slide seed pitch deck for Kiln Labs, which makes a sensor kit that tells small pottery studios exactly when to open the kiln, so fewer pieces crack from thermal shock. Slides: 1 title, 2 the problem (studios lose pieces to opening the kiln too early; potters judge by feel), 3 the product (a probe, a hub and a phone alert), 4 how it works, 5 who buys it (community studios, school ceramics departments, production potters), 6 business model (hardware $349 plus $12/month), 7 the team (two founders: a ceramic engineer and an embedded developer; no names needed), 8 the ask (raising $1.2M to fund the first 2,000 units). Do not invent traction, revenue or market-size numbers; where a number would go, say what will be measured.",
+    "contract": "Build one HTML page where each slide is a <section class=\"slide\"> exactly 1920x1080 CSS pixels, stacked vertically with no gaps, so a 1920x1080 viewport scrolled one screen at a time shows one slide per screen.",
+    "capture": { "viewports": "1920x1080", "full": true, "frames": true },
+    "vote": ["desktop-full"]
+  },
+  {
+    "id": "report",
+    "title": "Report pages",
+    "medium": "report",
+    "prompt": "Design the first two pages of the 2026 annual water quality report for the town of Alder Creek's public water system, written for residents. Page 1: a plain-language summary (the water met every federal and state standard in 2026), where the water comes from (two wells and the Alder Creek reservoir), and who to call (the utility office, Monday to Friday, 8 to 4). Page 2: a results table for lead, nitrate, total coliform, chlorine residual and PFAS, each with the limit, the highest level found and whether it met the standard, with a short note on what each one means. Mark all results as example values.",
+    "contract": "Build it as print-ready HTML pages: each page is exactly 794x1123 CSS pixels (A4 at 96dpi), stacked vertically with no gaps.",
+    "capture": { "viewports": "794x1123", "full": true },
+    "vote": ["tablet-full"]
+  },
+  {
+    "id": "flier",
+    "title": "Event flier",
+    "medium": "flier",
+    "prompt": "Design a flier for Night Market at the Old Tram Depot: an evening street-food and makers market, Saturday 6 June, 5pm to 11pm, at 40 Depot Lane. Free entry. Twenty-five food stalls, live music from 7pm, a kids' lantern workshop at 5:30pm. It will be posted on social media and printed for café noticeboards, so it has to read from across a room in about three seconds.",
+    "contract": "Build it as a single HTML page that is exactly 1080x1350 CSS pixels (a 4:5 social post); no scrolling.",
+    "capture": { "viewports": "1080x1350", "full": false },
+    "vote": ["desktop-first"]
+  }
+]
