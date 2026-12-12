@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **feat(bench)**: `loom bench` is a blind design bake-off. Six briefs across web, mobile, desktop, deck, report and flier are built by Codex (GPT-6 Astra) and Claude Code (Opus 5.5), each with and without loom. Every run is isolated in an empty home. Results are captured with loom capture and measured as rendered. A blind pairwise vote page is exported with the answer key kept local, and `bench results` ranks the setups with Bradley–Terry and 90% intervals, next to rendered metrics, time and cost. Failed runs are retried, a Codex spend cap stops new runs, the Mac is kept awake during runs, and a key wrapped across two lines in `bench.env` is refused with a plain message.
+- **capture**: `captureDefaults()` is exported so other commands start from the same capture settings as the CLI.
+
 ## 0.5.1
 
 - **fix(learn)**: `add`, `retire` and `seed` recompile house rules, so new lessons are no longer left out until `loom learn rules` is run.

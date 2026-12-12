@@ -162,6 +162,30 @@ A per-machine ledger (`~/.loom/ledger.jsonl`), compiled into `~/.loom/house-rule
 - **`loom adapt`** explains a stack in plain language, with the house rules that apply to it.
 - **`loom report`** builds a single page of screenshots, fixes and the review verdict, for people who won't open a terminal.
 
+### bench
+
+`loom bench` is a blind design bake-off. The same six briefs (a landing page, a mobile app screen, a desktop app window, a pitch deck, report pages and a flier) are built by four setups:
+
+- **codex:** Codex CLI with GPT-6 Astra, on an OpenAI API key;
+- **codex+loom:** the same, with loom and impeccable;
+- **claude:** Claude Code with Opus 5.5, on your Claude subscription;
+- **claude+loom:** the same, with loom and impeccable.
+
+Every run starts from an empty home folder, so no instructions, memory, skills or plugins from your machine leak in. The loom setups get loom with its starter house rules, the pinned impeccable, and nothing else.
+
+```sh
+loom bench run --dry-run            # the exact commands, nothing spent
+loom bench run --brief flier        # one brief first, to see real cost and time
+loom bench run                      # the rest (finished runs are skipped, failed ones retried)
+loom bench capture                  # screenshots and rendered measurements
+loom bench export                   # blind vote page in .design/bench/vote
+loom bench results --votes votes.json
+```
+
+The vote page shows two designs from the same brief side by side, labelled only left and right. The answer key stays in `.design/bench/key.json` and is never published. Results rank the setups with a 90% interval, break them down by brief, and set them against what the browser painted (colours, type sizes, contrast, overflow), time and cost.
+
+Credentials: `OPENAI_API_KEY`, and `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. Put them in the environment, or in `~/.loom/bench.env` with `chmod 600`. They're passed to the agents and never written into the bench folder.
+
 `.design/` folders hold generated evidence. Add them to `.gitignore` unless you want them versioned.
 
 ## Safety
