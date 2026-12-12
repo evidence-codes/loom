@@ -2,7 +2,7 @@
 // loom: a design workflow toolkit. Commands: capture, adopt, learn.
 
 import { resolve } from "node:path"
-import { capture, parseViewports } from "../lib/capture.mjs"
+import { capture, parseViewports, captureDefaults } from "../lib/capture.mjs"
 import { adopt } from "../lib/adopt/index.mjs"
 import { runLearn } from "../lib/learn/cli.mjs"
 import { doctor } from "../lib/doctor.mjs"
@@ -91,21 +91,10 @@ Exit codes: 0 valid, 2 a capture is invalid as evidence, 1 error.
 
 function parse(argv) {
   const opts = {
+    ...captureDefaults(),
     viewports: "1440x900,390x844",
     out: ".design/captures",
-    full: true,
-    first: true,
-    motion: "reduce",
-    settleMs: 1500,
-    motionSettleMs: 3500,
-    sliceSettleMs: 500,
-    hide: [],
-    keepFixed: false,
-    colorScheme: "light",
-    timeoutMs: 30000,
-    headed: false,
     json: false,
-    renderer: process.platform === "darwin" ? "gpu" : "software",
   }
   const rest = []
   for (let i = 0; i < argv.length; i++) {
